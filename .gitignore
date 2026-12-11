@@ -1,0 +1,25 @@
+# Secrets & local credentials (NEVER commit)
+.env
+.env.*
+agent_config.yaml
+*.key
+*.pem
+credentials*.json
+secrets/
+
+# Local virtualenvs & caches
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+
+# Raw screen recordings (keep final edited video on YouTube/upload)
+recordings/
+*.mkv
+*.mp4
+*.mov
+
+# Temporary build artifacts
+tmp/
+.tmp/
