@@ -40,19 +40,19 @@ This factory coordinates **three independent coding-agent seats** inside a singl
 
 Every seat runs from a task-agnostic mandate file under [`mandates/`](./mandates/) verified by [`scripts/check_mandate.py`](./scripts/check_mandate.py):
 
-| Seat | Mandate File | Role & Non-Overlap Boundary | Recommended Runtime / Model |
-|---|---|---|---|
-| **Planner** | [`mandates/planner.md`](./mandates/planner.md) | Stage decomposition, contracts, acceptance criteria, progress tracking. Never writes app code. | `Claude Code` or `Antigravity` (High reasoning) |
-| **Builder** | [`mandates/builder.md`](./mandates/builder.md) | Single-stage implementation, automated tests, offline-safe container config. Never self-certifies. | `Antigravity` / `Codex` / Open-weight API (`Qwen` / `DeepSeek` / `GLM`) |
-| **Checker** | [`mandates/checker.md`](./mandates/checker.md) | Adversarial re-verification, edge-case probing, clean `--network none` Docker gate. Sole pass authority. | Cross-family runtime (`Claude Code` / `Codex` / Open-weight API) |
+| Seat | Band Handle | Mandate File | Role & Non-Overlap Boundary | Active Runtime / Model |
+|---|---|---|---|---|
+| **Planner** | `@johnmok0286/factory-planner` | [`mandates/planner.md`](./mandates/planner.md) | Stage decomposition, contracts, acceptance criteria, progress tracking. Never writes app code. | Antigravity ACP (`agy acp` · `gemini-4-neon`) |
+| **Builder** | `@johnmok0286/factory-builder` | [`mandates/builder.md`](./mandates/builder.md) | Single-stage implementation, automated tests, offline-safe container config. Never self-certifies. | Antigravity ACP (`agy acp` · `gemini-4-neon`) |
+| **Checker** | `@johnmok0286/factory-checker` | [`mandates/checker.md`](./mandates/checker.md) | Adversarial re-verification, edge-case probing, clean `--network none` Docker gate. Sole pass authority. | Antigravity ACP (`agy acp` · `gemini-4-neon`) |
 
-> **Why cross-family verification matters:** Pairing an independent `@checker` runtime against `@builder` eliminates correlated blind spots and mirrors an engineering peer-review loop inside the BAND room transcript.
+> **Strict Role & Session Isolation + Model-Agnostic Architecture:** Each seat executes in an isolated BAND session with non-overlapping authority — `@planner` never writes production code, `@builder` never self-certifies, and `@checker` independently reproduces commands and probes edge cases from scratch. All mandates are 100% runtime- and model-agnostic: seats can share a runtime or swap in open-weight or external models via ACP or the BAND SDK without changing any mandate.
 
 ## Built-in Disqualifier Guards
 
 1. **Generic Mandate Linter (`scripts/check_mandate.py`):** Automatically fails CI/pre-push if any mandate file misses a required heading (`## Owns`, `## Picks up work`, `## Passes work on`, `## Says no when`) or contains endpoint paths, HTTP status codes, backticked field names, superlatives, or secrets.
 2. **Offline Clean-Container Gate (`scripts/verify_offline_container.sh`):** Builds the service from scratch (`--no-cache`) and executes it inside a container with **`--network none`** to prove zero runtime outbound network dependencies.
-3. **Room Recording & Export (`scripts/record_room.sh` + `room-export/`):** Captures the live BAND Desktop room session for the required `<=5 min` video and archives the exported room transcript in `room-export/` for judge review without a BAND account.
+3. **Room Recording & Deterministic Export (`scripts/record_room.sh` + `scripts/export_room.py` + `room-export/`):** Captures the live BAND Desktop room session for the required `<=5 min` video and exports paginated, secret-redacted JSON and Markdown room transcripts into `room-export/` for judge review without a BAND account.
 
 ## Reproducibility (Judge Quickstart)
 
@@ -60,6 +60,9 @@ Every seat runs from a task-agnostic mandate file under [`mandates/`](./mandates
 # 1. Verify all seat mandates remain 100% generic (must exit 0, 0 findings)
 python3 scripts/check_mandate.py mandates/*.md
 
-# 2. Verify the produced service builds & starts in a clean offline container
+# 2. Export the full BAND room transcript with automated secret redaction
+python3 scripts/export_room.py --chat-id <ROOM_ID> --out-dir room-export
+
+# 3. Verify the produced service builds & starts in a clean offline container
 ./scripts/verify_offline_container.sh
 ```
