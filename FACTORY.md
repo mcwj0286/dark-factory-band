@@ -42,9 +42,9 @@ Every seat runs from a task-agnostic mandate file under [`mandates/`](./mandates
 
 | Seat | Band Handle | Mandate File | Role & Non-Overlap Boundary | Active Runtime / Model |
 |---|---|---|---|---|
-| **Planner** | `@johnmok0286/factory-planner` | [`mandates/planner.md`](./mandates/planner.md) | Stage decomposition, contracts, acceptance criteria, progress tracking. Never writes app code. | Antigravity ACP (`agy acp` · `Gemini 4 Hydrogen High`) |
-| **Builder** | `@johnmok0286/factory-builder` | [`mandates/builder.md`](./mandates/builder.md) | Single-stage implementation, automated tests, offline-safe container config. Never self-certifies. | Antigravity ACP (`agy acp` · `Gemini 4 Hydrogen High`) |
-| **Checker** | `@johnmok0286/factory-checker` | [`mandates/checker.md`](./mandates/checker.md) | Adversarial re-verification, edge-case probing, clean `--network none` Docker gate. Sole pass authority. | Antigravity ACP (`agy acp` · `Gemini 4 Hydrogen High`) |
+| **Planner** | `@johnmok0286/factory-planner` | [`mandates/factory-planner.md`](./mandates/factory-planner.md) | Stage decomposition, self-contained spec handoffs, stage-isolation guard. Never writes app code. | Antigravity ACP (`agy acp` · `Gemini 4 Hydrogen High`) |
+| **Builder** | `@johnmok0286/factory-builder` | [`mandates/factory-builder.md`](./mandates/factory-builder.md) | Single-stage spec-first implementation, objective optimization, clean atomic commits, offline-safe container config. Never self-certifies. | Antigravity ACP (`agy acp` · `Gemini 4 Hydrogen High`) |
+| **Checker** | `@johnmok0286/factory-checker` | [`mandates/factory-checker.md`](./mandates/factory-checker.md) | Independent isolated-harness runs, spec-gap probing, objective benchmarking, anti-overshoot gate. Sole pass authority. | Antigravity ACP (`agy acp` · `Gemini 4 Hydrogen High`) |
 
 > **Strict Role & Session Isolation + Model-Agnostic Architecture:** Each seat executes in an isolated BAND session with non-overlapping authority — `@planner` never writes production code, `@builder` never self-certifies, and `@checker` independently reproduces commands and probes edge cases from scratch. All mandates are 100% runtime- and model-agnostic: seats can share a runtime or swap in open-weight or external models via ACP or the BAND SDK without changing any mandate.
 
@@ -52,7 +52,7 @@ Every seat runs from a task-agnostic mandate file under [`mandates/`](./mandates
 
 BAND Desktop `v0.6.3` does not natively inject custom seat instructions into ACP-backed runtimes (`instructions.supported = false`), and by default exposes every host-level skill into Turn-0 context. We enforce deterministic mandate loading without coupling to any single runtime via two complementary layers:
 
-1. **Workspace Router ([`AGENTS.md`](./AGENTS.md)):** Standing repo-root instruction directing each seat to load its own canonical mandate file (`mandates/{planner,builder,checker}.md`) before taking any action.
+1. **Workspace Router ([`AGENTS.md`](./AGENTS.md)):** Standing repo-root instruction directing each seat to load its own canonical mandate file (`mandates/factory-{planner,builder,checker}.md`) before taking any action.
 2. **Per-Seat BAND Skill Allowlist:** Each seat registers a single dedicated folder skill (`factory-{planner,builder,checker}-mandate`) synced from `mandates/*.md` and locked via `band agent skills only <content-sha256>`. This strips 30+ unrelated host skills, shrinking Turn-0 context from **`86 KB` to `38 KB`** and achieving verified **`3/3` live mandate reads** across every seat.
 
 ## Empirical Calibration Summary
